@@ -154,6 +154,7 @@ async def get_ebay_sold_avg(card: str, set_name: str) -> Optional[float]:
 
 # ─── TCGPlayer prices via TCGCSV.com ──────────────────────────────────────────
 TCGCSV = "https://tcgcsv.com/tcgplayer"
+TCGCSV_HEADERS = {"User-Agent": "PokemonPriceServer/1.1.0"}
 
 # set-name fragment (lower) → groupId
 _groups: dict[str, int] = {}
@@ -170,7 +171,7 @@ async def _load_groups() -> None:
     if _groups_ok:
         return
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=30.0, headers=TCGCSV_HEADERS) as client:
             r = await client.get(f"{TCGCSV}/3/groups")
             r.raise_for_status()
         for g in r.json().get("results", []):
@@ -196,7 +197,7 @@ async def _load_group_prices(group_id: int) -> None:
     if group_id in _loaded_groups:
         return
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=30.0, headers=TCGCSV_HEADERS) as client:
             prod_r, price_r = await asyncio.gather(
                 client.get(f"{TCGCSV}/3/{group_id}/products"),
                 client.get(f"{TCGCSV}/3/{group_id}/prices"),
